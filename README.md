@@ -30,7 +30,7 @@ There are a few tests before attempting booting from disks. The tests can be dis
   - ERROR 0xA: DMA registers are written then read.
   - ERROR 0xB: DMA overall configuration is checked.
   - ERROR 0xC: A DMA transfer is set. Transfer Complete (TC) is checked (it will fail if it doesn't happen under 1 second).
-  - ERROR 0xD: Divide overflow.
+  - ERROR 0xD: Divide overflow. Not a startup error, the interrupt 0 handler will display it if there's a divide overflow.
 
 **The Serial/Parallel/Joystick board**
 
