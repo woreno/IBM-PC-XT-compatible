@@ -19,9 +19,10 @@ Most components on IBM PC XT are Intel, DRAM, ROM ICs. Some control, demuxes and
 * Finally, there's a setup screen accessible with function key press at startup that allows to setup devices, and more - for instance setting a COM I/O port or the device boot order. If the IDE/RTC board is present these values are drawn from/saved to the RTC memory (it performs a checkup first), otherwise the values defined in this screen are just one-time.
 
 **BIOS ERRORS**
+
 There are a few tests before attempting booting from disks. The tests can be disabled in the ASM code using **EQU**s; some tests are optional and can be disabled by the **DIP Switches**. If a test fails, the 4-digit 7 segment display will flash the error code. These tests assumes that a ISA bus, ROM and CPU are well connected. The first tests work entirely with CPU registers, so there's some loop unroll for testing all the DRAM. 
   - ERROR 0x0: CPU conditional jumps are tested.   
-  - ERROR 0x1: ROM Checksum. The ROM is xor'ed and this value is tested again the signature value.
+  - ERROR 0x1: ROM Checksum. The ROM is xor'ed and this value is tested against the value in the signature.
   - ERROR 0x2: The first word of each DRAM page is written then read.
   - ERROR 0x3: DMA refreshes are activated. Patterns are written to the entire 640KB DRAM and after a while they are read to see if memory persists.
   - ERROR 0x4: Patterns are written to CGA 16K VRAM then read.
