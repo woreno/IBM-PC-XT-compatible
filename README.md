@@ -11,7 +11,7 @@ Most components on IBM PC XT are Intel, DRAM, ROM ICs. Some control, demuxes and
 * Its compiled with TASM using DOSBOX.
 * It performs a checksum at start.
 * The next, most important BIOS step is to configure PIT and DMA controller chips so DRAM chips are refreshed.
-* The BIOS was written from scratch except the INT10h (video services). The computer started without a videocard; first i built and relied on a ISA-card that displayed 4 seven-segment digits and 8 leds. Being the only way of displaying information from the computer, this board was very important, so after being built manually i tested rigorously the I/O with an ISA raiser, flipping buttons and multimeter, then, installing it on a Pentium PC testing it with C Code. The BIOS has slowly developed step by step using this display board, so there's code everywhere that makes I/O to this board (the BIOS will display step and errors by I/O to this board). After, i built the insane CGA card. At the first it used a primitive INT10h without a VBLANK wait (so a lot of white rain when printing), and at the end, since i was a bit exausted, i prefered to copy the original IBM PC XT, dissasembled INT10h code for having full compatiblity.
+* The BIOS was written from scratch except the INT10h (video services) and keyboard routines. The computer started without a videocard; first i built and relied on a ISA-card that displayed 4 seven-segment digits and 8 leds. Being the only way of displaying information from the computer, this board was very important, so after being built manually i tested rigorously the I/O with an ISA raiser, flipping buttons and multimeter, then, installing it on a Pentium PC testing it with C Code. The BIOS has slowly developed step by step using this display board, so there's code everywhere that makes I/O to this board (the BIOS will display step and errors by I/O to this board). After, i built the insane CGA card. At the first it used a primitive INT10h without a VBLANK wait (so a lot of white rain when printing), and at the end, since i was a bit exausted, i prefered to copy the original IBM PC XT, dissasembled INT10h code for having full compatiblity.
 * After building the IDE/RTC card i had problems booting DOS. I had to checksum the blocks at INT13h and do a comparasion with the groundtruth in another PC. So i end up to include also Single-Step and Breakpoint features, and debugging code traces at INT13h that can be activated by code. At the end, the fault was some IC on the IDE/RTC card that wasnt working properly. 
 * There's a CGA welcome screen (2 planes compacted with RLE) and digitilized voices for numerals (compacted with DeltaMod) these resources are glued and placed at 0xFB900. This boot screen displays how the jumpers are set on the motherboard and their function.
 *  At the beggining at 0xF8000 there is the checksum and signature, and pointers to the previous resources. Theres a jump at 0xFFFF0 to the begining of the code. The digitalised voices were intended for announcing the time (with the RTC board) after POST, but at the end i decided to no call the feature, because it was too fancy.
@@ -31,7 +31,9 @@ There are a few tests before attempting booting from disks. The tests can be dis
   - ERROR 0x4: Patterns are written to CGA 16K VRAM then read.
   - ERROR 0x5: Stack is tested.
   - ERROR 0xD: Divide overflow. Not a startup error, the interrupt 0 handler will display it if there's a divide overflow.
-
+ 
+ Other errors will such RTC not being present or having invalid data, the timer interrupt (INT 08h) not triggering, will be displayed on screen before booting from disk.
+ 
 **BIOS CHECKPOINTS**
 
 Besides BIOS ERRORS, there are also "checkpoint numbers", a number that will be displayed and will be increased while the BIOS is testing and configuring the onboard ICs. These numbers will be displayed both on the leds and 4-digit 7-segment display. Some failure on the ICs, or improper connections can make the computer stall, so these are handy in these cases.  
@@ -46,11 +48,11 @@ As the computer is built from scratch, maybe it's not a good idea to put a fully
 
 **The IDE/RTC board**
 
-  This is a card built from a similar IDE project from Vintage Computer Federation. It adds a RTC chip from DS12887 Dallas integrating a crystal oscillator and battery; there's some additional discrete logic as this chip wasn't directly interfaceable with I/O (it has an additional AS line, refer to the manual). I needed to fix the motherboard to make an exception to allow ISA cards to use I/O ports 0x70/1, thus a RTC card is able to use this legacy I/O port address. Since the Dallas chip's battery drained just within a few days of testing, i had to drill the enclosure and add a second battery (this seemed the usual practice in the retrocomputing community).
+  This is a card built from a similar IDE project from Vintage Computer Federation. It adds a RTC chip DS12887 from Dallas integrating a crystal oscillator and battery; there's some additional discrete logic as this chip wasn't directly interfaceable with I/O (it has an additional **AS line**, refer to the manual). Also i did some workaround in the motherboard to make an exception to allow ISA cards to use I/O ports 0x70/1 (the original IBM PC motherboard didn't allow lower ports to be used by ISA cards), thus a RTC card is able to use its legacy I/O port address. Since the Dallas chip's battery drained just within a few days of testing, i had to drill the enclosure and add a second battery connected to the internal battery poles (this seemed the usual practice in the retrocomputing community).
 
 **The Floppy Disk board**
 
-  This is basically a PS/2-era floppy disk controller chip from Intel, the 82077. Before this chip, FDC boards required a few chips, so this is a first generation of all-in-one FDC chips. This board adds another ISA slot, because i wanted to try an Ethernet card, and at end, i ran out of slots.
+  This board contains only a PS/2-era floppy disk controller chip from Intel, the 82077. Before this chip, FDC boards required a few chips, so this is a first generation of all-in-one FDC chips. This board adds another ISA slot, because i wanted to try an Ethernet card, and at end, i ran out of slots.
 
 **The features I/O test board**
 
@@ -72,11 +74,14 @@ As the computer is built from scratch, maybe it's not a good idea to put a fully
  
  This boards holds the expansion slots and has a ISA-8 bit interface. Basically an ISA raiser.
 
+**XT to PS/2 keyboard adapter**
+
+ Since XT keyboards are uncommon, i built also a XT keyboard to PS/2 keyboard adapter following the AT2XT project. This project isn't included on this project.  
 
 **References**.
   * The Indispensable PC Hardware Book - Hans Peter Messmer; 1994
   * Digital Systems Project / Projecto de Sistemas Digitais (ISEL) - Victor Pimenta Rodrigues, Mário Seia de Araujo; 1988 (3th edition 2001)
-  * IBM PC XT Technical Reference; 1983
+  * IBM PC XT Technical Reference, 1983
   * Electrónica AC/DC/Analise circuitos - Santos, Guimarães e Oliveira, SA. Porto; 1980s
   * Interfacing to the IBM Personal Computer; Lewis C. Eggebrecht; 1983
   * Vintage Computer Federation (VCF)
