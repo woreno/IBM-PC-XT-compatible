@@ -32,6 +32,13 @@ There are a few tests before attempting booting from disks. The tests can be dis
   - ERROR 0x5: Stack is tested.
   - ERROR 0xD: Divide overflow. Not a startup error, the interrupt 0 handler will display it if there's a divide overflow.
 
+**BIOS CHECKPOINTS**
+
+Besides BIOS ERRORS, there are also "checkpoint numbers", a number that will be displayed and will be increased while the BIOS is testing and configuring the onboard ICs. These numbers will be displayed both on the leds and 4-digit 7-segment display. Some failure on the ICs, or improper connections can make the computer stall, so these are handy in these cases.  
+
+**PC FIRST DIAGNOSTICS RECOMMENDATION**
+
+As the computer is built from scratch, maybe it's not a good idea to put a fully working ROM directly. Instead, install first a physical button to pulldown the CPU READY line (8088 pin 22), then start with a small ROM program to I/O the display board and interlace your I/O code with WAIT instructions. The CPU will wait for the button press. Do this until the ISA bus (and I/O display card) are working correctly, and the CPU can fetch the subsequent opcodes from the ROM correctly. Soldering mistakes and so on, can make address lines to glue, mirroring the ROM contents, and these (and more cases) can be caught before, putting a fully working BIOS.  
 
 **The Serial/Parallel/Joystick board**
 
